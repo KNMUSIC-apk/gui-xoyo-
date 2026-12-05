@@ -1,18 +1,18 @@
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, type RouteObject } from 'react-router-dom'
+import type { ComponentType } from 'react'
 import { AppShell } from './layout/AppShell'
 import { DashboardPage } from './pages/DashboardPage'
-import { ProjectsPage } from './pages/ProjectsPage'
-import { TemplatesPage } from './pages/TemplatesPage'
-import { ThemesPage } from './pages/ThemesPage'
-import { DesignSystemPage } from './pages/DesignSystemPage'
-import { SettingsPage } from './pages/SettingsPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { RouteErrorPage } from './components/common/RouteErrorPage'
 
-// Trình chỉnh sửa tải khi cần, để trang đầu nhẹ hơn.
-async function loadEditor() {
-  const m = await import('./pages/EditorPage')
-  return { Component: m.EditorPage }
+/** Trang tải khi cần. Trang đầu chỉ mang theo tổng quan và khung app. */
+function lazyPage(load: () => Promise<Record<string, unknown>>, name: string): RouteObject['lazy'] {
+  return async () => {
+    const m = await load()
+    const Component = m[name]
+    if (typeof Component !== 'function') throw new Error(`Không tìm thấy trang ${name}`)
+    return { Component: Component as ComponentType }
+  }
 }
 
 export const router = createBrowserRouter([
@@ -22,13 +22,13 @@ export const router = createBrowserRouter([
     errorElement: <RouteErrorPage />,
     children: [
       { index: true, element: <DashboardPage /> },
-      { path: 'projects', element: <ProjectsPage /> },
-      { path: 'templates', element: <TemplatesPage /> },
-      { path: 'editor', lazy: loadEditor },
-      { path: 'editor/:projectId', lazy: loadEditor },
-      { path: 'themes', element: <ThemesPage /> },
-      { path: 'design-system', element: <DesignSystemPage /> },
-      { path: 'settings', element: <SettingsPage /> },
+      { path: 'projects', lazy: lazyPage(() => import('./pages/ProjectsPage'), 'ProjectsPage') },
+      { path: 'templates', lazy: lazyPage(() => import('./pages/TemplatesPage'), 'TemplatesPage') },
+      { path: 'editor', lazy: lazyPage(() => import('./pages/EditorPage'), 'EditorPage') },
+      { path: 'editor/:projectId', lazy: lazyPage(() => import('./pages/EditorPage'), 'EditorPage') },
+      { path: 'themes', lazy: lazyPage(() => import('./pages/ThemesPage'), 'ThemesPage') },
+      { path: 'design-system', lazy: lazyPage(() => import('./pages/DesignSystemPage'), 'DesignSystemPage') },
+      { path: 'settings', lazy: lazyPage(() => import('./pages/SettingsPage'), 'SettingsPage') },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
