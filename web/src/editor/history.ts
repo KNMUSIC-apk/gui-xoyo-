@@ -5,8 +5,8 @@ import { useEditorStore, type EditorState } from './editorStore'
  * Hoàn tác / làm lại.
  * - Ghi lại bố cục (nodes, thứ tự, nhóm, khóa, canvas, tài liệu, theme editor).
  * - Đổi cấu trúc (thêm, xóa, nhóm, khóa, theme, JSON) là một bước riêng.
- * - Đổi vị trí, kích thước, thuộc tính: các thay đổi cách nhau dưới COALESCE_MS gộp thành một bước.
- *   Nhờ vậy kéo hoặc đổi kích thước không sinh hàng trăm bước.
+ * - Đổi vị trí, kích thước, thuộc tính: gộp trong một cử chỉ (đến khi thả chuột hoặc rời ô nhập,
+ *   hoặc COALESCE_MS không đổi gì). Kéo không sinh hàng trăm bước.
  * - Đổi dự án mở ra thì xóa lịch sử.
  * - Chọn, zoom, lưới không nằm trong lịch sử.
  */
@@ -112,6 +112,11 @@ export function startHistory(): void {
   started = true
   onChange(useEditorStore.getState())
   useEditorStore.subscribe(onChange)
+  // Mỗi cử chỉ là một bước: thả chuột (kéo, đổi kích thước) và rời ô nhập (sửa thuộc tính).
+  const endGesture = () => closeBurst()
+  window.addEventListener('pointerup', endGesture)
+  window.addEventListener('pointercancel', endGesture)
+  window.addEventListener('focusout', endGesture)
 }
 
 function restore(target: Snap): void {
