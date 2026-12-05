@@ -167,6 +167,17 @@ async function desktop() {
   await page.locator('input[type=color]').first().fill('#00ff00')
   step('xem trước và đổi màu theme')
 
+  // PWA: manifest có, service worker đăng ký được
+  const mf = await page.request.get(`${base}/manifest.webmanifest`)
+  if (mf.status() !== 200) throw new Error(`Manifest trả ${mf.status()}`)
+  const swOk = await page.evaluate(async () => {
+    if (!('serviceWorker' in navigator)) return 'không hỗ trợ'
+    const reg = await navigator.serviceWorker.ready
+    return reg ? 'ok' : 'không có'
+  })
+  if (swOk !== 'ok') throw new Error(`Service worker: ${swOk}`)
+  step('PWA: manifest và service worker')
+
   // Đường dẫn lạ: trang không tìm thấy, không văng lỗi
   await page.goto(`${base}/khong-co-trang`)
   await page.getByText('Không tìm thấy trang', { exact: true }).first().waitFor()
