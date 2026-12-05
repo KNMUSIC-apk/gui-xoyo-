@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "themeId": "xoyo-ocean",
+  "screens": {},
+  "theme": {
+    "primary": "#22C7FF",
+    "secondary": "#0059F8",
+    "radius": 12,
+    "glass": true,
+    "textOpacity": 60
+  }
+}

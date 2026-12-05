@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xoyo.local/schema/layout.v1.json",
+  "title": "XOYO UI Layout",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "themeId", "screens"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "themeId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" },
+    "screens": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "home": { "$ref": "#/$defs/screen" }
+      }
+    },
+    "theme": { "$ref": "#/$defs/themeOverrides" }
+  },
+  "$defs": {
+    "componentId": { "type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$", "maxLength": 64 },
+    "screen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["components"],
+      "properties": {
+        "components": {
+          "type": "array",
+          "maxItems": 200,
+          "items": { "$ref": "#/$defs/component" }
+        }
+      }
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind"],
+      "properties": {
+        "id": { "$ref": "#/$defs/componentId" },
+        "kind": { "enum": ["sidebar", "button", "icon_button", "card", "text", "container", "widget", "navigation_item"] },
+        "x": { "type": "number", "minimum": 0, "maximum": 10000 },
+        "y": { "type": "number", "minimum": 0, "maximum": 10000 },
+        "w": { "oneOf": [{ "type": "number", "minimum": 0, "maximum": 10000 }, { "const": "fill" }] },
+        "h": { "oneOf": [{ "type": "number", "minimum": 0, "maximum": 10000 }, { "const": "fill" }] },
+        "z": { "type": "integer", "minimum": 0, "maximum": 1000 },
+        "visible": { "type": "boolean" },
+        "action": { "$ref": "#/$defs/actionName" },
+        "props": { "type": "object", "maxProperties": 32, "additionalProperties": true }
+      }
+    },
+    "actionName": {
+      "enum": ["NAVIGATE_HOME", "NAVIGATE_LIBRARY", "NAVIGATE_VERSIONS", "NAVIGATE_SETTINGS", "NAVIGATE_CONTENT_MODS", "NAVIGATE_DOWNLOAD", "TOGGLE_SIDEBAR", "NONE"]
+    },
+    "themeOverrides": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "primary": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "secondary": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "radius": { "type": "number", "minimum": 0, "maximum": 48 },
+        "glass": { "type": "boolean" },
+        "textOpacity": { "type": "number", "minimum": 0, "maximum": 100 }
+      }
+    }
+  }
+}
