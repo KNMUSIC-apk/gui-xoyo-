@@ -55,7 +55,6 @@ async function desktop() {
   if ((await xInput(page).inputValue()) !== '400') throw new Error('X không đổi sau khi nhập')
   step('sửa thuộc tính X')
 
-  await page.locator('body').click({ position: { x: 5, y: 5 } })
   await page.keyboard.press('Control+z')
   if ((await xInput(page).inputValue()) !== before) throw new Error('Ctrl+Z không hoàn tác X')
   await page.keyboard.press('Control+Shift+z')
@@ -129,7 +128,6 @@ async function desktop() {
   step('nhập file JSON và áp vào canvas')
 
   // Hoàn tác việc áp JSON (lịch sử cũng bắt cả thay đổi từ JSON)
-  await page.locator('body').click({ position: { x: 5, y: 5 } })
   await page.keyboard.press('Control+z')
   await waitCount(page, 1)
   step('hoàn tác việc áp JSON')
