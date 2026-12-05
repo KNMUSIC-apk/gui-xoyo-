@@ -33,6 +33,7 @@ function LayerRow({ id }: { id: string }) {
 
   if (!node) return null
   const label = paletteItemFor(node.kind).label
+  const text = typeof node.props?.text === 'string' ? node.props.text : ''
 
   return (
     <li
@@ -51,6 +52,7 @@ function LayerRow({ id }: { id: string }) {
         <span className="block truncate font-mono text-xs">{id}</span>
         <span className="block text-[11px] text-muted-foreground">
           {label}
+          {text ? ` · ${text}` : ''}
           {grouped ? ' · nhóm' : ''}
         </span>
       </button>

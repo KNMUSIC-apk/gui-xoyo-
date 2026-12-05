@@ -2,23 +2,12 @@ import { useDndMonitor, useDraggable } from '@dnd-kit/core'
 import { Lock } from 'lucide-react'
 import { memo, useRef, type CSSProperties } from 'react'
 import { cn } from '../lib/cn'
-import type { ComponentKind } from '../schema/layout'
-import { paletteItemFor } from './defaults'
+import { paletteItemFor } from './library'
 import { NO_DELTA, useEditorStore } from './editorStore'
 import { resolveRect } from './geometry'
+import { NodeBody } from './NodeBody'
 import type { ResizeHandle } from './resize'
 import type { Rect } from './types'
-
-const KIND_STYLE: Record<ComponentKind, string> = {
-  sidebar: 'bg-card',
-  button: 'bg-primary/25 text-center',
-  icon_button: 'bg-secondary',
-  card: 'bg-card shadow-sm',
-  text: 'bg-transparent border-dashed',
-  container: 'bg-muted/50 border-dashed',
-  widget: 'bg-accent/40',
-  navigation_item: 'bg-secondary/60',
-}
 
 const GRIPS: { handle: ResizeHandle; pos: string; cursor: string }[] = [
   { handle: 'nw', pos: '-left-1 -top-1', cursor: 'cursor-nwse-resize' },
@@ -80,8 +69,9 @@ interface NodeViewProps {
 }
 
 /**
- * Một node trên canvas. Chỉ đọc các trường của chính nó từ store,
- * nên sửa node khác không làm render lại node này.
+ * Một node trên canvas. Khung ngoài chỉ giữ vị trí, chọn và tay cầm.
+ * Hình vẽ lấy từ props qua NodeBody.
+ * Chỉ đọc các trường của chính nó từ store, nên sửa node khác không làm render lại node này.
  */
 export const NodeView = memo(function NodeView({ id, z }: NodeViewProps) {
   const node = useEditorStore((s) => s.nodes[id])
@@ -130,9 +120,8 @@ export const NodeView = memo(function NodeView({ id, z }: NodeViewProps) {
       data-node-id={id}
       style={style}
       className={cn(
-        'absolute touch-none select-none overflow-hidden rounded-md border border-border text-xs text-foreground',
-        KIND_STYLE[node.kind],
-        selected && 'ring-2 ring-ring',
+        'absolute touch-none select-none rounded-md outline-1 outline-dashed outline-transparent hover:outline-border',
+        selected && 'outline-none ring-2 ring-ring',
         locked ? 'cursor-not-allowed' : 'cursor-move',
       )}
       onPointerDownCapture={(e) => {
@@ -148,16 +137,14 @@ export const NodeView = memo(function NodeView({ id, z }: NodeViewProps) {
         if (!withModifier(e)) selectNode(id, 'replace')
       }}
     >
-      <span className="pointer-events-none absolute left-1.5 top-1 max-w-[70%] truncate font-mono text-[10px] text-muted-foreground">
+      <NodeBody kind={node.kind} props={node.props ?? {}} zoom={zoom} />
+      <span className="pointer-events-none absolute -top-4 left-0 max-w-full truncate font-mono text-[10px] text-muted-foreground">
         {node.kind}
+        {grouped ? ' · nhóm' : ''}
       </span>
-      {grouped && (
-        <span className="pointer-events-none absolute right-1 top-1 rounded bg-muted px-1 text-[10px]">nhóm</span>
-      )}
       {locked && (
         <Lock aria-hidden className="pointer-events-none absolute bottom-1 right-1 size-3 text-muted-foreground" />
       )}
-      <span className="pointer-events-none flex h-full items-center justify-center px-2 text-center">{label}</span>
       {solo && !locked && GRIPS.map((g) => <ResizeGrip key={g.handle} id={id} {...g} />)}
     </div>
   )

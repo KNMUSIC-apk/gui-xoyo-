@@ -1,6 +1,6 @@
 import { create } from 'zustand'
-import { MAX_COMPONENTS_PER_SCREEN } from '../schema/layout'
-import type { ActionName, ComponentKind, LayoutDocument } from '../schema/layout'
+import { MAX_COMPONENTS_PER_SCREEN, MAX_PROPS_PER_COMPONENT } from '../schema/layout'
+import type { ActionName, ComponentKind, LayoutDocument, PropValue } from '../schema/layout'
 import type { EditorMeta } from '../projects/types'
 import { DEFAULT_CANVAS, DEFAULT_GRID, ZOOM_MAX, ZOOM_MIN, paletteItemFor } from './defaults'
 import { documentToSnapshot } from './docMapping'
@@ -73,6 +73,8 @@ export interface EditorState extends Core {
   resizeNode: (id: string, start: Rect, handle: ResizeHandle, dx: number, dy: number) => void
   setNodeRect: (id: string, patch: Partial<Rect>) => void
   setNodeAction: (id: string, action: ActionName | undefined) => void
+  /** Ghi thuộc tính vào props. undefined = xóa key. Trả false nếu vượt 32 key. */
+  setProps: (id: string, patch: Record<string, PropValue | undefined>) => boolean
   setFlags: (ids: string[], flags: Flags) => void
 
   deleteSelected: () => void
@@ -287,7 +289,7 @@ export const useEditorStore = create<EditorState>()((set, get) => ({
       { x: snapValue(x, s.grid, s.snap), y: snapValue(y, s.grid, s.snap), w: def.width, h: def.height },
       s.canvas,
     )
-    const node: EditorNode = { id, kind, x: r.x, y: r.y, w: r.w, h: r.h, visible: true }
+    const node: EditorNode = { id, kind, x: r.x, y: r.y, w: r.w, h: r.h, visible: true, props: { ...def.defaults } }
     set({ nodes: { ...s.nodes, [id]: node }, order: [...s.order, id], selected: [id] })
     return id
   },
@@ -338,6 +340,20 @@ export const useEditorStore = create<EditorState>()((set, get) => ({
     if (action) next.action = action
     else delete next.action
     set({ nodes: { ...s.nodes, [id]: next } })
+  },
+
+  setProps: (id, patch) => {
+    const s = get()
+    const n = s.nodes[id]
+    if (!n) return false
+    const props: Record<string, PropValue> = { ...(n.props ?? {}) }
+    for (const [key, value] of Object.entries(patch)) {
+      if (value === undefined) delete props[key]
+      else props[key] = value
+    }
+    if (Object.keys(props).length > MAX_PROPS_PER_COMPONENT) return false
+    set({ nodes: { ...s.nodes, [id]: { ...n, props } } })
+    return true
   },
 
   setFlags: (ids, flags) => {

@@ -51,6 +51,12 @@ try {
   await waitCount(1)
   console.log('ok: chọn, xóa bằng phím, lưu qua tải lại')
 
+  // 1c. Thành phần mới trong thư viện render được (công tắc, RAM/CPU/GPU)
+  await page.getByRole('button', { name: /^Công tắc/ }).first().click()
+  await page.getByRole('button', { name: /^RAM \/ CPU/ }).first().click()
+  await waitCount(3)
+  console.log('ok: thêm công tắc và RAM/CPU/GPU')
+
   // 2. Danh sách dự án có dự án vừa tạo
   await page.goto(`${base}/projects`)
   await page.getByText(NAME, { exact: true }).first().waitFor()

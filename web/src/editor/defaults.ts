@@ -1,6 +1,6 @@
-import { Layers, MousePointerClick, Square, Type, Box, LayoutGrid, Navigation, PanelLeft, type LucideIcon } from 'lucide-react'
-import type { ComponentKind } from '../schema/layout'
 import type { CanvasSize } from './types'
+
+export { PALETTE, paletteItemFor, type PaletteItem } from './library'
 
 export const GRID_OPTIONS: readonly number[] = [4, 8, 16]
 export const DEFAULT_GRID = 8
@@ -23,26 +23,3 @@ export const CANVAS_PRESETS: { id: string; label: string; width: number; height:
   { id: 'tablet', label: 'Tablet dọc 800×1280', width: 800, height: 1280 },
 ]
 
-export interface PaletteItem {
-  kind: ComponentKind
-  label: string
-  icon: LucideIcon
-  width: number
-  height: number
-}
-
-/** Thành phần có thể thêm từ Component Panel. Kích thước mặc định là pixel thiết kế. */
-export const PALETTE: PaletteItem[] = [
-  { kind: 'sidebar', label: 'Sidebar', icon: PanelLeft, width: 240, height: 720 },
-  { kind: 'button', label: 'Nút', icon: MousePointerClick, width: 160, height: 48 },
-  { kind: 'icon_button', label: 'Nút icon', icon: Square, width: 44, height: 44 },
-  { kind: 'card', label: 'Thẻ', icon: LayoutGrid, width: 360, height: 200 },
-  { kind: 'text', label: 'Chữ', icon: Type, width: 200, height: 32 },
-  { kind: 'container', label: 'Khung', icon: Box, width: 320, height: 240 },
-  { kind: 'widget', label: 'Widget', icon: Layers, width: 240, height: 160 },
-  { kind: 'navigation_item', label: 'Mục điều hướng', icon: Navigation, width: 220, height: 44 },
-]
-
-export function paletteItemFor(kind: ComponentKind): PaletteItem {
-  return PALETTE.find((p) => p.kind === kind) ?? PALETTE[0]!
-}
