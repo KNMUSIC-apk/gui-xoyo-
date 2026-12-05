@@ -43,7 +43,8 @@ async function desktop() {
   track(page)
 
   await createProject(page, 'E2E thiết kế')
-  await page.getByRole('button', { name: /^Nút/ }).first().click()
+  // Thẻ lớn hơn nút: tay nắm đổi kích thước không che phần giữa, để kéo đúng vào thân
+  await page.getByRole('button', { name: /^Thẻ/ }).first().click()
   await waitCount(page, 1)
   await page.locator('[data-node-id]').first().click()
   step('thêm và chọn thành phần')
