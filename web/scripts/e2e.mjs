@@ -58,8 +58,23 @@ async function desktop() {
   await page.mouse.down()
   await page.mouse.move(cx + 120, cy, { steps: 10 })
   await page.mouse.up()
+  // React cập nhật sau mouse up: chờ X đổi, tối đa 3 giây
+  const moved = await page
+    .waitForFunction(
+      (old) => {
+        const el = [...document.querySelectorAll('label')].find((l) => l.textContent?.trim() === 'X')?.querySelector('input')
+        return !!el && el.value !== old
+      },
+      x0,
+      { timeout: 3000 },
+    )
+    .then(() => true)
+    .catch(() => false)
   const x1 = await xInput(page).inputValue()
-  if (x1 === x0) throw new Error('Kéo thả không đổi X')
+  if (!moved || x1 === x0) {
+    const after = await page.locator('[data-node-id]').first().boundingBox()
+    throw new Error(`Kéo thả không đổi X (x0=${x0}, x1=${x1}, box trước=${JSON.stringify(nodeBox)}, box sau=${JSON.stringify(after)})`)
+  }
   step('kéo thả di chuyển thành phần')
 
   // Thuộc tính: đổi X, rồi hoàn tác và làm lại
