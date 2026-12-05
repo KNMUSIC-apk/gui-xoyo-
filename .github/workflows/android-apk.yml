@@ -9,6 +9,9 @@ on:
       - 'web/**'
       - '.github/workflows/android-apk.yml'
 
+permissions:
+  contents: write
+
 concurrency:
   group: android-apk-${{ github.ref }}
   cancel-in-progress: true
@@ -63,3 +66,15 @@ jobs:
           name: xoyo-gui-editor-apk
           path: web/out/xoyo-gui-editor-debug.apk
           if-no-files-found: error
+
+      - name: Đăng APK lên Release apk-latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        working-directory: web
+        run: |
+          gh release delete apk-latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create apk-latest out/xoyo-gui-editor-debug.apk \
+            --title "APK debug mới nhất" \
+            --notes "Build tự động từ commit ${GITHUB_SHA:0:7}. Cài trên Android: cho phép cài app từ nguồn không rõ trong cài đặt." \
+            --target "$GITHUB_SHA" \
+            --prerelease
