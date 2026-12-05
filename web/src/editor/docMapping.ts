@@ -58,6 +58,11 @@ export function snapshotToDocument(base: LayoutDocument, snap: EditorSnapshot): 
     if (n.props && Object.keys(n.props).length > 0) c.props = n.props
     return [c]
   })
+  // Chỉ ghi màn home khi nguồn đã có home hoặc canvas có component.
+  // Tránh thêm home rỗng vào file không có home (ví dụ screens: {}).
+  if (!base.screens.home && components.length === 0) {
+    return { ...base, screens: { ...base.screens } }
+  }
   return {
     ...base,
     screens: { ...base.screens, home: { components } },
