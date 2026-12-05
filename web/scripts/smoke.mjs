@@ -38,7 +38,7 @@ try {
   if (!from || !area) throw new Error('Không đo được palette hoặc canvas')
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
   await page.mouse.down()
-  await page.mouse.move(area.x + area.width * 0.6, area.y + area.height * 0.6, { steps: 12 })
+  await page.mouse.move(area.x + area.width * 0.12, area.y + area.height * 0.12, { steps: 12 })
   await page.mouse.up()
   await waitCount(2)
   console.log('ok: thêm bằng bấm và kéo thả từ palette')
