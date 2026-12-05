@@ -1,0 +1,50 @@
+name: web-build
+
+on:
+  push:
+    paths:
+      - 'web/**'
+      - '.github/workflows/web-build.yml'
+  pull_request:
+    paths:
+      - 'web/**'
+      - '.github/workflows/web-build.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: web-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Cài gói
+        run: npm install --no-audit --no-fund
+
+      - name: Kiểm tra kiểu (typecheck)
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Kiểm tra thư mục dist
+        run: test -f dist/index.html && ls -la dist
+
+      - name: Cài Chromium cho smoke test
+        run: npx playwright install --with-deps chromium
+
+      - name: Chạy bản build và smoke test
+        run: |
+          npx vite preview --port 4173 --strictPort > preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://localhost:4173 >/dev/null && break; sleep 1; done
+          npm run smoke
