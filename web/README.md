@@ -9,7 +9,7 @@ Xem `DESIGN.md` cho quy tắc giao diện và `../docs/JSON-ENGINE.md` cho quy t
 
 - **Dự án:** tạo, tìm, sắp xếp, mở, nhân bản, đổi tên, xóa (có xác nhận), xuất tất cả, khôi phục.
 - **Trình chỉnh sửa:** canvas theo kích thước Android, kéo thả từ thư viện thành phần, di chuyển, đổi kích thước, lưới, bắt dính, nhiều lựa chọn, sao chép/dán/nhân đôi, khóa/ẩn, nhóm, thứ tự lớp.
-- **Hoàn tác / làm lại:** Ctrl+Z, Ctrl+Shift+Z (hoặc Ctrl+Y), và hai nút trên thanh công cụ. Các thay đổi liền nhau trong 0,4 giây gộp thành một bước. Chọn và zoom không nằm trong lịch sử.
+- **Hoàn tác / làm lại:** Ctrl+Z, Ctrl+Shift+Z (hoặc Ctrl+Y), và hai nút trên thanh công cụ. Thêm, xóa, nhóm và các đổi cấu trúc là một bước riêng. Kéo, đổi kích thước, gõ số liền nhau trong 0,4 giây gộp một bước. Chọn và zoom không nằm trong lịch sử.
 - **Thuộc tính:** vị trí, kích thước, hành động, và thuộc tính theo từng loại thành phần.
 - **Xem trước:** mô phỏng màn hình Android, đổi độ phân giải, xoay ngang/dọc, toàn màn hình (Esc để thoát). Đồng bộ với canvas.
 - **Theme:** phần xuất cho launcher (màu chính, màu phụ, bo góc, glass, độ đậm chữ) và phần chỉ trong editor (sáng/tối, gradient, nền, phông, bóng đổ). Lưu/tải theme trong trình duyệt.

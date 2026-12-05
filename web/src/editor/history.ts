@@ -4,7 +4,8 @@ import { useEditorStore, type EditorState } from './editorStore'
 /*
  * Hoàn tác / làm lại.
  * - Ghi lại bố cục (nodes, thứ tự, nhóm, khóa, canvas, tài liệu, theme editor).
- * - Các thay đổi cách nhau dưới COALESCE_MS gộp thành một bước.
+ * - Đổi cấu trúc (thêm, xóa, nhóm, khóa, theme, JSON) là một bước riêng.
+ * - Đổi vị trí, kích thước, thuộc tính: các thay đổi cách nhau dưới COALESCE_MS gộp thành một bước.
  *   Nhờ vậy kéo hoặc đổi kích thước không sinh hàng trăm bước.
  * - Đổi dự án mở ra thì xóa lịch sử.
  * - Chọn, zoom, lưới không nằm trong lịch sử.
@@ -66,29 +67,43 @@ function onChange(s: EditorState): void {
     current = snap
     return
   }
-  const changed =
-    snap.nodes !== current.nodes ||
+  // Đổi cấu trúc (thêm, xóa, thứ tự, nhóm, khóa, canvas, tài liệu, theme) luôn là một bước riêng.
+  const structural =
     snap.order !== current.order ||
     snap.groupOf !== current.groupOf ||
     snap.locked !== current.locked ||
     snap.canvas !== current.canvas ||
     snap.base !== current.base ||
     snap.extras !== current.extras
-  if (!changed) return
+  // Chỉ đổi vị trí, kích thước, thuộc tính: gộp các lần liền nhau.
+  const nodesChanged = snap.nodes !== current.nodes
+  if (!structural && !nodesChanged) return
 
-  if (!burstOpen) {
-    past.push(current)
-    if (past.length > LIMIT) past.shift()
-    future.length = 0
+  if (structural) {
+    pushStep(current)
+    closeBurst()
+  } else if (!burstOpen) {
+    pushStep(current)
     burstOpen = true
+    timer = setTimeout(() => {
+      burstOpen = false
+      timer = undefined
+    }, COALESCE_MS)
+  } else {
+    if (timer !== undefined) clearTimeout(timer)
+    timer = setTimeout(() => {
+      burstOpen = false
+      timer = undefined
+    }, COALESCE_MS)
   }
-  if (timer !== undefined) clearTimeout(timer)
-  timer = setTimeout(() => {
-    burstOpen = false
-    timer = undefined
-  }, COALESCE_MS)
   current = snap
   syncFlags()
+}
+
+function pushStep(prev: Snap): void {
+  past.push(prev)
+  if (past.length > LIMIT) past.shift()
+  future.length = 0
 }
 
 /** Gắn một lần. Gọi nhiều lần vẫn an toàn. */
