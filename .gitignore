@@ -1,0 +1,4 @@
+
+# Android (tạo trong CI bằng `npx cap add android`)
+web/android/
+web/out/

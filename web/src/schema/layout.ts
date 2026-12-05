@@ -15,6 +15,15 @@ export const COMPONENT_KINDS = [
   'container',
   'widget',
   'navigation_item',
+  'image',
+  'divider',
+  'navigation_bar',
+  'switch',
+  'slider',
+  'input',
+  'progress_bar',
+  'fps_counter',
+  'system_stats',
 ] as const
 
 export type ComponentKind = (typeof COMPONENT_KINDS)[number]

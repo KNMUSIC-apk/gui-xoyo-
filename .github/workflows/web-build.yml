@@ -4,10 +4,14 @@ on:
   push:
     paths:
       - 'web/**'
+      - 'schema/**'
+      - 'examples/**'
       - '.github/workflows/web-build.yml'
   pull_request:
     paths:
       - 'web/**'
+      - 'schema/**'
+      - 'examples/**'
       - '.github/workflows/web-build.yml'
   workflow_dispatch:
 
@@ -37,8 +41,20 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Chẩn đoán bundle (chuỗi đặc trưng theo chunk)
+        run: |
+          for f in dist/assets/*.js; do
+            echo "== $f"
+            for k in allErrors ajv lucide react-router dnd-kit zustand radix; do
+              printf '  %-14s %s\n' "$k" "$(grep -o "$k" "$f" | wc -l)"
+            done
+          done
+
+      - name: Kiểm tra JSON engine (schema, mẫu thật, tương thích launcher)
+        run: npm run test:json
+
       - name: Kiểm tra thư mục dist
-        run: test -f dist/index.html && ls -la dist
+        run: test -f dist/index.html && test -f dist/_redirects && test -f dist/sw.js && test -f dist/manifest.webmanifest && ls -la dist && ls -la dist/assets
 
       - name: Cài Chromium cho smoke test
         run: npx playwright install --with-deps chromium
@@ -48,3 +64,4 @@ jobs:
           npx vite preview --port 4173 --strictPort > preview.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://localhost:4173 >/dev/null && break; sleep 1; done
           npm run smoke
+          npm run e2e
