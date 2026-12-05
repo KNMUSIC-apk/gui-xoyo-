@@ -7,6 +7,7 @@ import { ThemesPage } from './pages/ThemesPage'
 import { DesignSystemPage } from './pages/DesignSystemPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { RouteErrorPage } from './components/common/RouteErrorPage'
 
 // Trình chỉnh sửa tải khi cần, để trang đầu nhẹ hơn.
 async function loadEditor() {
@@ -18,6 +19,7 @@ export const router = createBrowserRouter([
   {
     path: '/',
     element: <AppShell />,
+    errorElement: <RouteErrorPage />,
     children: [
       { index: true, element: <DashboardPage /> },
       { path: 'projects', element: <ProjectsPage /> },

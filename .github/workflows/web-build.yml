@@ -45,7 +45,7 @@ jobs:
         run: npm run test:json
 
       - name: Kiểm tra thư mục dist
-        run: test -f dist/index.html && ls -la dist
+        run: test -f dist/index.html && test -f dist/_redirects && ls -la dist && ls -la dist/assets
 
       - name: Cài Chromium cho smoke test
         run: npx playwright install --with-deps chromium

@@ -48,21 +48,34 @@ async function desktop() {
   await page.locator('[data-node-id]').first().click()
   step('thêm và chọn thành phần')
 
+  // Kéo thả: kéo thành phần sang phải, X phải đổi
+  const x0 = await xInput(page).inputValue()
+  const nodeBox = await page.locator('[data-node-id]').first().boundingBox()
+  if (!nodeBox) throw new Error('Không đo được thành phần')
+  const cx = nodeBox.x + nodeBox.width / 2
+  const cy = nodeBox.y + nodeBox.height / 2
+  await page.mouse.move(cx, cy)
+  await page.mouse.down()
+  await page.mouse.move(cx + 120, cy, { steps: 10 })
+  await page.mouse.up()
+  const x1 = await xInput(page).inputValue()
+  if (x1 === x0) throw new Error('Kéo thả không đổi X')
+  step('kéo thả di chuyển thành phần')
+
   // Thuộc tính: đổi X, rồi hoàn tác và làm lại
-  const before = await xInput(page).inputValue()
   await xInput(page).fill('400')
   await xInput(page).press('Enter')
   if ((await xInput(page).inputValue()) !== '400') throw new Error('X không đổi sau khi nhập')
   step('sửa thuộc tính X')
 
   await page.keyboard.press('Control+z')
-  if ((await xInput(page).inputValue()) !== before) throw new Error('Ctrl+Z không hoàn tác X')
+  if ((await xInput(page).inputValue()) !== x1) throw new Error('Ctrl+Z không hoàn tác X')
   await page.keyboard.press('Control+Shift+z')
   if ((await xInput(page).inputValue()) !== '400') throw new Error('Ctrl+Shift+Z không làm lại X')
   step('hoàn tác và làm lại (phím tắt)')
 
   await page.getByRole('button', { name: 'Hoàn tác' }).click()
-  if ((await xInput(page).inputValue()) !== before) throw new Error('Nút Hoàn tác không hoạt động')
+  if ((await xInput(page).inputValue()) !== x1) throw new Error('Nút Hoàn tác không hoạt động')
   await page.getByRole('button', { name: 'Làm lại' }).click()
   step('hoàn tác và làm lại (nút)')
 
@@ -137,6 +150,11 @@ async function desktop() {
   await page.getByRole('img', { name: /Xem trước 1280/ }).waitFor()
   await page.locator('input[type=color]').first().fill('#00ff00')
   step('xem trước và đổi màu theme')
+
+  // Đường dẫn lạ: trang không tìm thấy, không văng lỗi
+  await page.goto(`${base}/khong-co-trang`)
+  await page.getByRole('heading', { name: 'Không tìm thấy trang' }).waitFor()
+  step('đường dẫn lạ: trang không tìm thấy')
 
   await context.close()
 }
