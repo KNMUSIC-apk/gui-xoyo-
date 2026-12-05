@@ -124,7 +124,16 @@ Xem `schema/layout.schema.json`. Tóm tắt:
 8. Gắn vào trang chủ sau một cài đặt, mặc định tắt.
 9. Thử trên máy thật. Ghi kết quả vào SPEC §7.
 
-## 11. Quyết định cần người duyệt
+## 11. Quyết định (đã chốt ngày 2026-12-05)
+
+1. Phạm vi v1: chỉ trang chủ.
+2. Điều khiển cảm ứng vẫn ở LayerController. Tái dùng `ControlEditor.kt`: đồng ý về nguyên tắc, nhưng cần duyệt SPEC §2.3 trước khi chạm file.
+3. Action v1: chỉ điều hướng (`NAVIGATE_*`, `NONE`). Bỏ `TOGGLE_SIDEBAR`.
+4. JSON: kotlinx-serialization.
+
+Các quyết định gốc giữ nguyên bên dưới để tham khảo:
+
+### Câu hỏi gốc
 
 1. Phạm vi v1: chỉ trang chủ hay mọi màn?
 2. Editor chỉ cho giao diện launcher. Điều khiển cảm ứng vẫn ở LayerController. Xác nhận.
