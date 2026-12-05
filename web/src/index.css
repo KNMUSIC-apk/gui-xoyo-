@@ -1,0 +1,60 @@
+@import 'tailwindcss';
+
+/* Biến theme mặc định. applyTheme() ghi đè khi chạy. */
+:root {
+  --background: #0a0d14;
+  --surface: #11151f;
+  --surface-raised: #1a2030;
+  --border: #262e42;
+  --text: #e8ecf4;
+  --text-muted: #8d97ad;
+  --primary: #ffb86b;
+  --primary-text: #1a1206;
+  --danger: #ff6b6b;
+  --radius-base: 16px;
+  color-scheme: dark;
+}
+
+/* Ánh xạ biến CSS sang lớp Tailwind (ví dụ bg-surface, text-muted). */
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-primary: var(--primary);
+  --color-primary-text: var(--primary-text);
+  --color-danger: var(--danger);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Tôn trọng người dùng muốn giảm chuyển động. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
