@@ -1,20 +1,27 @@
 {
   "name": "xoyo-gui-editor",
   "private": true,
-  "version": "0.1.0",
-  "description": "XOYO GUI Editor: web app chỉnh giao diện XOYO Launcher (nền tảng, giai đoạn 1).",
+  "version": "0.2.0",
+  "description": "XOYO GUI Editor: web app chỉnh giao diện XOYO Launcher.",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --host",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview --host"
   },
   "dependencies": {
+    "@radix-ui/react-dialog": "^1.1.14",
+    "@radix-ui/react-dropdown-menu": "^2.1.15",
+    "@radix-ui/react-slot": "^1.2.3",
+    "@radix-ui/react-switch": "^1.2.5",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "lucide-react": "^0.511.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-router-dom": "^7.6.0",
+    "tailwind-merge": "^3.3.0",
     "zustand": "^5.0.5"
   },
   "devDependencies": {

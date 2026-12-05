@@ -1,12 +1,19 @@
+import { Compass } from 'lucide-react'
+import { EmptyState } from '../components/common/EmptyState'
+import { Button } from '../components/ui/button'
 import { Link } from 'react-router-dom'
 
 export function NotFoundPage() {
   return (
-    <div className="flex flex-col items-start gap-3">
-      <h1 className="text-2xl font-bold">Không tìm thấy trang</h1>
-      <Link to="/" className="text-primary underline underline-offset-4">
-        Về trang tổng quan
-      </Link>
-    </div>
+    <EmptyState
+      icon={Compass}
+      title="Không tìm thấy trang"
+      description="Đường dẫn này không tồn tại trong editor."
+      action={
+        <Button asChild>
+          <Link to="/">Về tổng quan</Link>
+        </Button>
+      }
+    />
   )
 }

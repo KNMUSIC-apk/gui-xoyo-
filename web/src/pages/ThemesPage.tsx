@@ -1,6 +1,8 @@
 import { Check } from 'lucide-react'
-import { Button } from '../components/ui/Button'
-import { Panel } from '../components/ui/Panel'
+import { PageHeader } from '../components/common/PageHeader'
+import { Badge } from '../components/ui/badge'
+import { Button } from '../components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card'
 import { useThemeStore } from '../stores/themeStore'
 import { THEME_PRESETS } from '../theme/themes'
 
@@ -9,32 +11,44 @@ export function ThemesPage() {
   const setTheme = useThemeStore((s) => s.setTheme)
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">Theme</h1>
+    <div className="flex flex-col gap-6">
+      <PageHeader title="Theme" description="Đổi màu giao diện của editor. Áp dụng ngay." />
+
       <div className="grid gap-4 md:grid-cols-2">
         {THEME_PRESETS.map((preset) => {
           const active = preset.id === themeId
+          const swatches = [preset.tokens.background, preset.tokens.card, preset.tokens.primary, preset.tokens.foreground]
           return (
-            <Panel key={preset.id} title={preset.name}>
-              <div className="flex items-center gap-2 pb-3">
-                {(['background', 'surface', 'primary', 'text'] as const).map((k) => (
-                  <span
-                    key={k}
-                    title={k}
-                    className="h-6 w-6 rounded-full border border-border"
-                    style={{ background: preset.colors[k] }}
-                  />
-                ))}
-              </div>
-              <Button
-                variant={active ? 'primary' : 'ghost'}
-                onClick={() => setTheme(preset.id)}
-                icon={active ? <Check size={16} aria-hidden="true" /> : undefined}
-                aria-pressed={active}
-              >
-                {active ? 'Đang dùng' : 'Dùng theme này'}
-              </Button>
-            </Panel>
+            <Card key={preset.id}>
+              <CardHeader>
+                <div className="flex items-center justify-between gap-2">
+                  <CardTitle>{preset.name}</CardTitle>
+                  {active && <Badge>Đang dùng</Badge>}
+                </div>
+                <CardDescription>{preset.description}</CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-4">
+                <div className="flex gap-2" aria-hidden="true">
+                  {swatches.map((color) => (
+                    <span key={color} className="size-7 rounded-full border border-border" style={{ background: color }} />
+                  ))}
+                </div>
+                <Button
+                  variant={active ? 'secondary' : 'default'}
+                  disabled={active}
+                  onClick={() => setTheme(preset.id)}
+                  className="self-start"
+                >
+                  {active ? (
+                    <>
+                      <Check /> Đang dùng
+                    </>
+                  ) : (
+                    'Dùng theme này'
+                  )}
+                </Button>
+              </CardContent>
+            </Card>
           )
         })}
       </div>

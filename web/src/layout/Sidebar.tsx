@@ -1,45 +1,79 @@
+import { X } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
-import { LayoutDashboard, Palette, PenTool, Settings } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
+import { cn } from '../lib/cn'
+import { Logo } from '../components/brand/Logo'
+import { Button } from '../components/ui/button'
+import { NAV_GROUPS } from './nav'
 
-interface NavItem {
-  to: string
-  label: string
-  icon: LucideIcon
+interface SidebarProps {
+  open: boolean
+  onClose: () => void
 }
 
-// Danh sách điều hướng nằm ở một chỗ, dễ thêm mục ở giai đoạn sau.
-export const NAV_ITEMS: NavItem[] = [
-  { to: '/', label: 'Tổng quan', icon: LayoutDashboard },
-  { to: '/editor', label: 'Trình chỉnh sửa', icon: PenTool },
-  { to: '/themes', label: 'Theme', icon: Palette },
-]
-
-export function Sidebar() {
+/**
+ * Điều hướng theo kích thước màn hình:
+ * - mobile (<768px): ngăn kéo trượt, có lớp nền mờ.
+ * - tablet (768–1023px): thu gọn, chỉ icon.
+ * - desktop (≥1024px): đầy đủ nhãn.
+ */
+export function Sidebar({ open, onClose }: SidebarProps) {
   return (
-    <aside className="flex w-56 shrink-0 flex-col gap-1 border-r border-border bg-surface p-3">
-      <div className="mb-4 px-2 pt-1 text-base font-bold tracking-wide text-primary">XOYO GUI</div>
-      <nav aria-label="Điều hướng chính" className="flex flex-col gap-1">
-        {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={to === '/'}
-            className={({ isActive }) =>
-              `flex items-center gap-3 rounded-[10px] px-3 py-2 text-sm transition ${
-                isActive ? 'bg-surface-raised text-text' : 'text-text-muted hover:text-text'
-              }`
-            }
-          >
-            <Icon size={18} aria-hidden="true" />
-            {label}
-          </NavLink>
-        ))}
-      </nav>
-      <div className="mt-auto flex items-center gap-2 px-3 py-2 text-xs text-text-muted">
-        <Settings size={14} aria-hidden="true" />
-        v0.1.0 · giai đoạn 1
-      </div>
-    </aside>
+    <>
+      <div
+        aria-hidden="true"
+        onClick={onClose}
+        className={cn(
+          'fixed inset-0 z-30 bg-black/60 backdrop-blur-sm transition-opacity md:hidden',
+          open ? 'opacity-100' : 'pointer-events-none opacity-0',
+        )}
+      />
+      <aside
+        aria-label="Thanh điều hướng"
+        className={cn(
+          'fixed inset-y-0 left-0 z-40 flex w-64 flex-col gap-1 border-r border-border bg-card p-3 transition-transform duration-200',
+          'md:sticky md:top-0 md:h-dvh md:w-16 md:translate-x-0 lg:w-60',
+          open ? 'translate-x-0' : '-translate-x-full',
+        )}
+      >
+        <div className="flex items-center justify-between gap-2 px-1 pt-1 pb-4 md:justify-center lg:justify-between">
+          <Logo />
+          <Button variant="ghost" size="icon" className="md:hidden" onClick={onClose} aria-label="Đóng menu">
+            <X />
+          </Button>
+        </div>
+
+        <nav aria-label="Điều hướng chính" className="flex flex-col gap-4 overflow-y-auto">
+          {NAV_GROUPS.map((group) => (
+            <div key={group.title} className="flex flex-col gap-1">
+              <div className="px-3 pb-1 type-label text-muted-foreground md:hidden lg:block">{group.title}</div>
+              {group.items.map(({ to, label, icon: Icon, end }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end={end}
+                  title={label}
+                  aria-label={label}
+                  className={({ isActive }) =>
+                    cn(
+                      'flex items-center gap-3 rounded-md px-3 py-2 type-body transition-colors md:justify-center lg:justify-start',
+                      isActive
+                        ? 'bg-accent font-medium text-accent-foreground'
+                        : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
+                    )
+                  }
+                >
+                  <Icon size={18} aria-hidden="true" className="shrink-0" />
+                  <span className="md:hidden lg:inline">{label}</span>
+                </NavLink>
+              ))}
+            </div>
+          ))}
+        </nav>
+
+        <div className="mt-auto px-3 py-2 text-[11px] text-muted-foreground md:hidden lg:block">
+          Phiên bản 0.2.0
+        </div>
+      </aside>
+    </>
   )
 }

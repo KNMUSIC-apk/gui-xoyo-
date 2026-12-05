@@ -1,7 +1,9 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import './stores/themeStore' // áp theme sớm, trước khi render
+// Nạp store sớm để theme và cài đặt áp lên DOM trước khi render.
+import './stores/themeStore'
+import './stores/settingsStore'
 import { App } from './App'
 
 const container = document.getElementById('root')
