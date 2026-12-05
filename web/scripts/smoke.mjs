@@ -26,6 +26,31 @@ try {
   await page.getByRole('textbox', { name: 'Tên dự án' }).waitFor()
   console.log('ok: tạo dự án và mở editor')
 
+  // 1b. Editor: thêm bằng bấm, kéo thả từ palette, xóa bằng phím, lưu sau khi tải lại
+  const waitCount = (n) => page.waitForFunction((k) => document.querySelectorAll('[data-node-id]').length === k, n)
+
+  await page.getByRole('button', { name: /^Nút/ }).first().click()
+  await waitCount(1)
+
+  const cardBtn = page.getByRole('button', { name: /^Thẻ/ }).first()
+  const from = await cardBtn.boundingBox()
+  const area = await page.getByTestId('editor-canvas').boundingBox()
+  if (!from || !area) throw new Error('Không đo được palette hoặc canvas')
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(area.x + area.width * 0.6, area.y + area.height * 0.6, { steps: 12 })
+  await page.mouse.up()
+  await waitCount(2)
+  console.log('ok: thêm bằng bấm và kéo thả từ palette')
+
+  await page.locator('[data-node-id]').first().click()
+  await page.keyboard.press('Delete')
+  await waitCount(1)
+  await page.waitForTimeout(400) // chờ lưu debounce
+  await page.reload()
+  await waitCount(1)
+  console.log('ok: chọn, xóa bằng phím, lưu qua tải lại')
+
   // 2. Danh sách dự án có dự án vừa tạo
   await page.goto(`${base}/projects`)
   await page.getByText(NAME, { exact: true }).first().waitFor()

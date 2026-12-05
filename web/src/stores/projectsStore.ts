@@ -1,7 +1,8 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { createProject as buildProject, duplicateProject as buildCopy } from '../projects/factory'
-import type { Project } from '../projects/types'
+import type { EditorMeta, Project } from '../projects/types'
+import type { LayoutDocument } from '../schema/layout'
 import { normalizeProjectName } from '../lib/validation'
 
 interface ProjectsState {
@@ -12,6 +13,7 @@ interface ProjectsState {
   renameProject: (id: string, rawName: string) => boolean
   markOpened: (id: string) => void
   clearAll: () => void
+  saveEditor: (id: string, document: LayoutDocument, editor: EditorMeta) => void
 }
 
 export const useProjectsStore = create<ProjectsState>()(
@@ -58,6 +60,14 @@ export const useProjectsStore = create<ProjectsState>()(
         const now = Date.now()
         set({
           projects: get().projects.map((p) => (p.id === id ? { ...p, lastOpenedAt: now } : p)),
+        })
+      },
+
+      saveEditor: (id, document, editor) => {
+        set({
+          projects: get().projects.map((p) =>
+            p.id === id ? { ...p, document, editor, updatedAt: Date.now() } : p,
+          ),
         })
       },
 
