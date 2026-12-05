@@ -14,3 +14,12 @@ createRoot(container).render(
     <App />
   </StrictMode>,
 )
+
+// Đăng ký service worker để chạy offline và cài được như app. Chỉ bật ở bản build.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      // Không có service worker thì app vẫn chạy bình thường.
+    })
+  })
+}
