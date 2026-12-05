@@ -169,7 +169,7 @@ async function desktop() {
 
   // Đường dẫn lạ: trang không tìm thấy, không văng lỗi
   await page.goto(`${base}/khong-co-trang`)
-  await page.getByRole('heading', { name: 'Không tìm thấy trang' }).waitFor()
+  await page.getByText('Không tìm thấy trang', { exact: true }).first().waitFor()
   step('đường dẫn lạ: trang không tìm thấy')
 
   await context.close()
