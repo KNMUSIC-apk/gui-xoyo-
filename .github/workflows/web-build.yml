@@ -39,3 +39,12 @@ jobs:
 
       - name: Kiểm tra thư mục dist
         run: test -f dist/index.html && ls -la dist
+
+      - name: Cài Chromium cho smoke test
+        run: npx playwright install --with-deps chromium
+
+      - name: Chạy bản build và smoke test
+        run: |
+          npx vite preview --port 4173 --strictPort > preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://localhost:4173 >/dev/null && break; sleep 1; done
+          npm run smoke
