@@ -37,12 +37,7 @@
       "required": ["id", "kind"],
       "properties": {
         "id": { "$ref": "#/$defs/componentId" },
-        "kind": {
-          "enum": [
-            "sidebar", "button", "icon_button", "card", "text", "container", "widget", "navigation_item",
-            "image", "divider", "navigation_bar", "switch", "slider", "input", "progress_bar", "fps_counter", "system_stats"
-          ]
-        },
+        "kind": { "enum": ["sidebar", "button", "icon_button", "card", "text", "container", "widget", "navigation_item"] },
         "x": { "type": "number", "minimum": 0, "maximum": 10000 },
         "y": { "type": "number", "minimum": 0, "maximum": 10000 },
         "w": { "oneOf": [{ "type": "number", "minimum": 0, "maximum": 10000 }, { "const": "fill" }] },

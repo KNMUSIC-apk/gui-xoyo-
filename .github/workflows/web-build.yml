@@ -4,10 +4,14 @@ on:
   push:
     paths:
       - 'web/**'
+      - 'schema/**'
+      - 'examples/**'
       - '.github/workflows/web-build.yml'
   pull_request:
     paths:
       - 'web/**'
+      - 'schema/**'
+      - 'examples/**'
       - '.github/workflows/web-build.yml'
   workflow_dispatch:
 
@@ -36,6 +40,9 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Kiểm tra JSON engine (schema, mẫu thật, tương thích launcher)
+        run: npm run test:json
 
       - name: Kiểm tra thư mục dist
         run: test -f dist/index.html && ls -la dist

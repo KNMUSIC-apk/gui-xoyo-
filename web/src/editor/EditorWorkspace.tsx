@@ -14,7 +14,6 @@ import { Badge } from '../components/ui/badge'
 import { Button } from '../components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 import { Input } from '../components/ui/input'
-import { downloadJson, safeFileName } from '../lib/download'
 import { normalizeProjectName } from '../lib/validation'
 import { useProjectActions } from '../projects/useProjectActions'
 import { useProjectsStore } from '../stores/projectsStore'
@@ -27,8 +26,10 @@ import { EditorToolbar, fitZoom } from './EditorToolbar'
 import { Inspector } from './Inspector'
 import { LayersPanel } from './LayersPanel'
 import { computeMoveDelta, useEditorStore } from './editorStore'
-import { currentDocument, loadProjectIntoEditor, saveEditorNow, useEditorPersistence } from './persistence'
+import { loadProjectIntoEditor, saveEditorNow, useEditorPersistence } from './persistence'
 import { useEditorShortcuts } from './useEditorShortcuts'
+import { JsonPanel } from './json/JsonPanel'
+import { exportCurrentDocument } from './json/exportCurrent'
 
 function isComponentKind(value: string): value is ComponentKind {
   return (COMPONENT_KINDS as readonly string[]).includes(value)
@@ -48,6 +49,7 @@ export function EditorWorkspace({ projectId }: EditorWorkspaceProps) {
   const actions = useProjectActions()
   const viewportRef = useRef<HTMLDivElement>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [view, setView] = useState<'canvas' | 'json'>('canvas')
 
   // Nạp store một lần khi mount. Trang đã key theo projectId nên đổi dự án sẽ mount lại.
   useState(() => loadProjectIntoEditor(projectId))
@@ -103,11 +105,15 @@ export function EditorWorkspace({ projectId }: EditorWorkspaceProps) {
     return true
   }
 
+  // Xuất cho launcher. Có lỗi thì không tải file, mở tab JSON để xem lỗi.
   function exportJson() {
-    const doc = currentDocument()
-    if (!doc) return
-    downloadJson(`${safeFileName(projectName)}.json`, doc)
-    push('Đã xuất bố cục JSON', 'success')
+    const r = exportCurrentDocument(projectName)
+    if (r.ok) {
+      push('Đã tải JSON cho launcher', 'success')
+      return
+    }
+    setView('json')
+    push(`Không xuất: ${r.issues.length} lỗi. Xem trong tab JSON`, 'error')
   }
 
   return (
@@ -168,8 +174,32 @@ export function EditorWorkspace({ projectId }: EditorWorkspaceProps) {
           </aside>
 
           <section className="flex min-h-0 min-w-0 flex-col gap-3">
-            <EditorToolbar viewportRef={viewportRef} />
-            <EditorCanvas viewportRef={viewportRef} />
+            <div className="flex items-center gap-2">
+              <Button
+                size="sm"
+                variant={view === 'canvas' ? 'secondary' : 'ghost'}
+                aria-pressed={view === 'canvas'}
+                onClick={() => setView('canvas')}
+              >
+                Canvas
+              </Button>
+              <Button
+                size="sm"
+                variant={view === 'json' ? 'secondary' : 'ghost'}
+                aria-pressed={view === 'json'}
+                onClick={() => setView('json')}
+              >
+                JSON
+              </Button>
+            </div>
+            {view === 'canvas' ? (
+              <>
+                <EditorToolbar viewportRef={viewportRef} />
+                <EditorCanvas viewportRef={viewportRef} />
+              </>
+            ) : (
+              <JsonPanel key={projectId} projectId={projectId} projectName={projectName} />
+            )}
           </section>
 
           <aside className="min-h-0 overflow-y-auto">

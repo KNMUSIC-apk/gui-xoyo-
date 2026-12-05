@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import type { EditorMeta } from '../projects/types'
 import type { LayoutDocument } from '../schema/layout'
 import { useProjectsStore } from '../stores/projectsStore'
 import { DEFAULT_META, snapshotToDocument, snapshotToMeta } from './docMapping'
@@ -12,6 +13,17 @@ export function loadProjectIntoEditor(projectId: string): boolean {
   if (!p) return false
   useEditorStore.getState().load(p.id, p.document, p.editor ?? DEFAULT_META)
   return true
+}
+
+/** Meta nội bộ editor (canvas, lưới, khóa, nhóm). Không đi vào JSON cho launcher. */
+export function currentMeta(): EditorMeta {
+  const s = useEditorStore.getState()
+  return snapshotToMeta({ nodes: s.nodes, order: s.order, groupOf: s.groupOf, locked: s.locked }, s.canvas, s.grid)
+}
+
+/** Đưa tài liệu đã kiểm tra vào canvas. Giữ nguyên meta nội bộ. */
+export function applyDocumentToEditor(projectId: string, doc: LayoutDocument): void {
+  useEditorStore.getState().load(projectId, doc, currentMeta())
 }
 
 /** Tài liệu hiện tại (tính từ store). Dùng cho xuất JSON. */
