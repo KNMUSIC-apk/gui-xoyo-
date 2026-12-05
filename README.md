@@ -14,6 +14,8 @@ Trạng thái: **chỉ thiết kế, chưa tích hợp**. Chưa có code vào re
 | `examples/default-layout.json` | Bố cục mặc định mẫu |
 | `examples/theme-sample.json` | Theme mẫu |
 | `draft/kotlin/LayoutDocument.kt` | Bản nháp mô hình dữ liệu (không biên dịch trong repo này) |
+| `web/` | Web app XOYO GUI Editor (React + TS + Vite + Tailwind + Zustand). Xem `web/README.md` |
+| `.github/workflows/web-build.yml` | CI: typecheck và build web |
 
 ## Nguyên tắc
 
