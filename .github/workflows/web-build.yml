@@ -41,6 +41,15 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Chẩn đoán bundle (chuỗi đặc trưng theo chunk)
+        run: |
+          for f in dist/assets/*.js; do
+            echo "== $f"
+            for k in allErrors ajv lucide react-router dnd-kit zustand radix; do
+              printf '  %-14s %s\n' "$k" "$(grep -o "$k" "$f" | wc -l)"
+            done
+          done
+
       - name: Kiểm tra JSON engine (schema, mẫu thật, tương thích launcher)
         run: npm run test:json
 
