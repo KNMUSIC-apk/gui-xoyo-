@@ -18,7 +18,7 @@ export function loadProjectIntoEditor(projectId: string): boolean {
 /** Meta nội bộ editor (canvas, lưới, khóa, nhóm). Không đi vào JSON cho launcher. */
 export function currentMeta(): EditorMeta {
   const s = useEditorStore.getState()
-  return snapshotToMeta({ nodes: s.nodes, order: s.order, groupOf: s.groupOf, locked: s.locked }, s.canvas, s.grid)
+  return snapshotToMeta({ nodes: s.nodes, order: s.order, groupOf: s.groupOf, locked: s.locked }, s.canvas, s.grid, s.extras)
 }
 
 /** Đưa tài liệu đã kiểm tra vào canvas. Giữ nguyên meta nội bộ. */
@@ -39,7 +39,7 @@ export function saveEditorNow(projectId: string): void {
   const snap = { nodes: s.nodes, order: s.order, groupOf: s.groupOf, locked: s.locked }
   if (!s.base) return
   const doc = snapshotToDocument(s.base, snap)
-  useProjectsStore.getState().saveEditor(projectId, doc, snapshotToMeta(snap, s.canvas, s.grid))
+  useProjectsStore.getState().saveEditor(projectId, doc, snapshotToMeta(snap, s.canvas, s.grid, s.extras))
 }
 
 /**
@@ -57,7 +57,9 @@ export function useEditorPersistence(projectId: string): void {
         s.groupOf === prev.groupOf &&
         s.locked === prev.locked &&
         s.canvas === prev.canvas &&
-        s.grid === prev.grid
+        s.grid === prev.grid &&
+        s.extras === prev.extras &&
+        s.base === prev.base
       ) {
         return
       }

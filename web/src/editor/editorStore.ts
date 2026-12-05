@@ -1,8 +1,9 @@
 import { create } from 'zustand'
 import { MAX_COMPONENTS_PER_SCREEN, MAX_PROPS_PER_COMPONENT } from '../schema/layout'
-import type { ActionName, ComponentKind, LayoutDocument, PropValue } from '../schema/layout'
-import type { EditorMeta } from '../projects/types'
+import type { ActionName, ComponentKind, LayoutDocument, PropValue, ThemeOverrides } from '../schema/layout'
+import type { EditorMeta, EditorThemeExtras } from '../projects/types'
 import { DEFAULT_CANVAS, DEFAULT_GRID, ZOOM_MAX, ZOOM_MIN, paletteItemFor } from './defaults'
+import { DEFAULT_EXTRAS } from './theme/extras'
 import { documentToSnapshot } from './docMapping'
 import { clampRect, randomSuffix, resolveRect, snapValue } from './geometry'
 import { clampNum, computeResizeRect, type ResizeHandle } from './resize'
@@ -51,6 +52,8 @@ interface Core {
 export interface EditorState extends Core {
   projectId: string | null
   base: LayoutDocument | null
+  /** Theme chỉ dành cho editor. Không vào JSON. */
+  extras: EditorThemeExtras
   showGrid: boolean
   zoom: number
   drag: Delta
@@ -61,6 +64,10 @@ export interface EditorState extends Core {
   setGrid: (grid: number) => void
   setSnap: (snap: boolean) => void
   setShowGrid: (show: boolean) => void
+  /** Sửa theme editor-only. */
+  setExtras: (patch: Partial<EditorThemeExtras>) => void
+  /** Sửa theme xuất cho launcher. Giá trị undefined = bỏ khóa đó. */
+  setDocTheme: (patch: ThemeOverrides) => void
   setCanvas: (width: number, height: number) => void
 
   selectNode: (id: string, mode: 'replace' | 'toggle') => void
@@ -214,6 +221,7 @@ export const useEditorStore = create<EditorState>()((set, get) => ({
   ...initialCore,
   projectId: null,
   base: null,
+  extras: DEFAULT_EXTRAS,
   showGrid: true,
   zoom: 1,
   drag: NO_DELTA,
@@ -231,6 +239,7 @@ export const useEditorStore = create<EditorState>()((set, get) => ({
       selected: [],
       canvas: { ...meta.canvas },
       grid: meta.grid,
+      extras: meta.theme ?? DEFAULT_EXTRAS,
       drag: NO_DELTA,
       clipboard: null,
     })
@@ -240,6 +249,18 @@ export const useEditorStore = create<EditorState>()((set, get) => ({
   setGrid: (grid) => set({ grid }),
   setSnap: (snap) => set({ snap }),
   setShowGrid: (show) => set({ showGrid: show }),
+
+  setExtras: (patch) => set((st) => ({ extras: { ...st.extras, ...patch } })),
+
+  setDocTheme: (patch) => {
+    const s = get()
+    if (!s.base) return
+    const theme: ThemeOverrides = { ...s.base.theme, ...patch }
+    for (const k of Object.keys(theme) as (keyof ThemeOverrides)[]) {
+      if (theme[k] === undefined) delete theme[k]
+    }
+    set({ base: { ...s.base, theme } })
+  },
 
   setCanvas: (width, height) => {
     const s = get()

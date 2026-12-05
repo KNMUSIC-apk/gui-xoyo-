@@ -29,6 +29,9 @@ import { computeMoveDelta, useEditorStore } from './editorStore'
 import { loadProjectIntoEditor, saveEditorNow, useEditorPersistence } from './persistence'
 import { useEditorShortcuts } from './useEditorShortcuts'
 import { JsonPanel } from './json/JsonPanel'
+import { PhonePreview } from '../preview/PhonePreview'
+import { ThemePanel } from './theme/ThemePanel'
+import { TemplatePicker } from './TemplatePicker'
 import { exportCurrentDocument } from './json/exportCurrent'
 
 function isComponentKind(value: string): value is ComponentKind {
@@ -49,7 +52,7 @@ export function EditorWorkspace({ projectId }: EditorWorkspaceProps) {
   const actions = useProjectActions()
   const viewportRef = useRef<HTMLDivElement>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
-  const [view, setView] = useState<'canvas' | 'json'>('canvas')
+  const [view, setView] = useState<'canvas' | 'preview' | 'json'>('canvas')
 
   // Nạp store một lần khi mount. Trang đã key theo projectId nên đổi dự án sẽ mount lại.
   useState(() => loadProjectIntoEditor(projectId))
@@ -171,6 +174,14 @@ export function EditorWorkspace({ projectId }: EditorWorkspaceProps) {
                 <LayersPanel />
               </CardContent>
             </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>Mẫu màn hình</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <TemplatePicker projectId={projectId} />
+              </CardContent>
+            </Card>
           </aside>
 
           <section className="flex min-h-0 min-w-0 flex-col gap-3">
@@ -185,6 +196,14 @@ export function EditorWorkspace({ projectId }: EditorWorkspaceProps) {
               </Button>
               <Button
                 size="sm"
+                variant={view === 'preview' ? 'secondary' : 'ghost'}
+                aria-pressed={view === 'preview'}
+                onClick={() => setView('preview')}
+              >
+                Xem trước
+              </Button>
+              <Button
+                size="sm"
                 variant={view === 'json' ? 'secondary' : 'ghost'}
                 aria-pressed={view === 'json'}
                 onClick={() => setView('json')}
@@ -192,14 +211,30 @@ export function EditorWorkspace({ projectId }: EditorWorkspaceProps) {
                 JSON
               </Button>
             </div>
-            {view === 'canvas' ? (
+            {view === 'canvas' && (
               <>
                 <EditorToolbar viewportRef={viewportRef} />
                 <EditorCanvas viewportRef={viewportRef} />
               </>
-            ) : (
-              <JsonPanel key={projectId} projectId={projectId} projectName={projectName} />
             )}
+            {view === 'preview' && (
+              <div className="flex min-h-0 flex-1 flex-col gap-3">
+                <Card className="shrink-0">
+                  <CardContent className="pt-4">
+                    <PhonePreview />
+                  </CardContent>
+                </Card>
+                <Card className="flex min-h-0 flex-1 flex-col">
+                  <CardHeader>
+                    <CardTitle>Theme</CardTitle>
+                  </CardHeader>
+                  <CardContent className="min-h-0 flex-1 overflow-y-auto">
+                    <ThemePanel />
+                  </CardContent>
+                </Card>
+              </div>
+            )}
+            {view === 'json' && <JsonPanel key={projectId} projectId={projectId} projectName={projectName} />}
           </section>
 
           <aside className="min-h-0 overflow-y-auto">

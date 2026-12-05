@@ -1,4 +1,4 @@
-import type { EditorMeta } from '../projects/types'
+import type { EditorMeta, EditorThemeExtras } from '../projects/types'
 import type { ComponentNode, LayoutDocument } from '../schema/layout'
 import { DEFAULT_CANVAS, paletteItemFor } from './defaults'
 import type { EditorNode, EditorSnapshot } from './types'
@@ -70,12 +70,18 @@ export function snapshotToDocument(base: LayoutDocument, snap: EditorSnapshot): 
 }
 
 /** Meta cần lưu cùng tài liệu. */
-export function snapshotToMeta(snap: EditorSnapshot, canvas: { width: number; height: number }, grid: number): EditorMeta {
+export function snapshotToMeta(
+  snap: EditorSnapshot,
+  canvas: { width: number; height: number },
+  grid: number,
+  theme?: EditorThemeExtras,
+): EditorMeta {
   return {
     canvas: { ...canvas },
     grid,
     lockedIds: Object.keys(snap.locked).filter((id) => snap.nodes[id]),
     groupOf: { ...snap.groupOf },
+    ...(theme ? { theme } : {}),
   }
 }
 

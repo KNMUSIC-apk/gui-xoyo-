@@ -41,6 +41,19 @@ Lỗi dùng đường dẫn kiểu Android: `$.screens.home.components[1].z`.
 - `themeId`, `theme`, màn hình khác `home` được giữ nguyên qua `base`.
 - Khóa lạ ở cấp component được giữ khi xuất (không xảy ra với file đã qua schema).
 
+## Theme: phần xuất và phần chỉ có trong editor
+
+| Phần | Nơi lưu | Vào JSON? |
+|---|---|---|
+| `primary`, `secondary`, `radius`, `glass`, `textOpacity` | `document.theme` (schema) | Có |
+| Chế độ sáng/tối, nền, gradient, phông chữ, bóng đổ, màu theo loại thành phần | `EditorMeta.theme` (`Project.editor`) | Không |
+
+Phần chỉ có trong editor chỉ để xem trước. Schema XOYO v1 không có chỗ cho nó. Muốn xuất được thì launcher phải thêm khóa, cần duyệt.
+
+Mẫu màn hình (`web/src/templates/screenTemplates.ts`) chỉ dùng kind trong XOYO v1, nên xuất được. Launcher hiện chỉ đọc màn `home`, nên các mẫu khác là bố cục home mô phỏng màn đó.
+
+Xem trước (`web/src/preview/PhonePreview.tsx`) đọc trực tiếp store editor, luôn khớp canvas. Đây là mô phỏng, không phải render thật của launcher.
+
 ## Kiểm thử
 
 `npm run test:json` (chạy trong CI):
