@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useToastStore } from '../stores/toastStore'
 import { ZOOM_STEP } from './defaults'
 import { useEditorStore } from './editorStore'
+import { redo, startHistory, undo } from './history'
 
 function warn(ok: boolean, message: string): void {
   if (!ok) useToastStore.getState().push(message, 'error')
@@ -20,6 +21,7 @@ function isTypingTarget(target: EventTarget | null): boolean {
 /** Phím tắt editor. Bỏ qua khi người dùng đang gõ trong ô nhập. */
 export function useEditorShortcuts(): void {
   useEffect(() => {
+    startHistory()
     function onKey(e: KeyboardEvent) {
       if (isTypingTarget(e.target)) return
       const s = useEditorStore.getState()
@@ -27,7 +29,14 @@ export function useEditorShortcuts(): void {
       const key = e.key.toLowerCase()
 
       if (mod) {
-        if (key === 'c') {
+        if (key === 'z') {
+          e.preventDefault()
+          if (e.shiftKey) warn(redo(), 'Không còn gì để làm lại')
+          else warn(undo(), 'Không còn gì để hoàn tác')
+        } else if (key === 'y') {
+          e.preventDefault()
+          warn(redo(), 'Không còn gì để làm lại')
+        } else if (key === 'c') {
           e.preventDefault()
           warn(s.copySelected(), 'Chưa chọn thành phần để sao chép')
         } else if (key === 'v') {

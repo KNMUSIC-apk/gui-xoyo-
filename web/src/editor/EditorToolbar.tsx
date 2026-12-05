@@ -1,9 +1,10 @@
-import { ClipboardPaste, Copy, CopyPlus, Grid3x3, Group, Magnet, Maximize, Trash2, Ungroup, ZoomIn, ZoomOut } from 'lucide-react'
+import { ClipboardPaste, Copy, CopyPlus, Grid3x3, Group, Magnet, Maximize, Redo2, Trash2, Ungroup, Undo2, ZoomIn, ZoomOut } from 'lucide-react'
 import type { RefObject } from 'react'
 import { Button } from '../components/ui/button'
 import { useToastStore } from '../stores/toastStore'
 import { CANVAS_PRESETS, GRID_OPTIONS, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP } from './defaults'
 import { useEditorStore } from './editorStore'
+import { redo, undo, useHistoryFlags } from './history'
 import { clampNum } from './resize'
 import type { CanvasSize } from './types'
 
@@ -30,12 +31,20 @@ export function EditorToolbar({ viewportRef }: EditorToolbarProps) {
   const showGrid = useEditorStore((s) => s.showGrid)
   const canvas = useEditorStore((s) => s.canvas)
   const hasSelection = useEditorStore((s) => s.selected.length > 0)
+  const canUndo = useHistoryFlags((s) => s.canUndo)
+  const canRedo = useHistoryFlags((s) => s.canRedo)
 
   const presetId = CANVAS_PRESETS.find((p) => p.width === canvas.width && p.height === canvas.height)?.id ?? 'custom'
 
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card p-2">
       <div className="flex flex-wrap items-center gap-1">
+        <Button size="sm" variant="ghost" disabled={!canUndo} onClick={() => warn(undo(), 'Không còn gì để hoàn tác')}>
+          <Undo2 /> Hoàn tác
+        </Button>
+        <Button size="sm" variant="ghost" disabled={!canRedo} onClick={() => warn(redo(), 'Không còn gì để làm lại')}>
+          <Redo2 /> Làm lại
+        </Button>
         <Button
           size="sm"
           variant="ghost"

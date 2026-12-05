@@ -3,11 +3,16 @@ import { AppShell } from './layout/AppShell'
 import { DashboardPage } from './pages/DashboardPage'
 import { ProjectsPage } from './pages/ProjectsPage'
 import { TemplatesPage } from './pages/TemplatesPage'
-import { EditorPage } from './pages/EditorPage'
 import { ThemesPage } from './pages/ThemesPage'
 import { DesignSystemPage } from './pages/DesignSystemPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+
+// Trình chỉnh sửa tải khi cần, để trang đầu nhẹ hơn.
+async function loadEditor() {
+  const m = await import('./pages/EditorPage')
+  return { Component: m.EditorPage }
+}
 
 export const router = createBrowserRouter([
   {
@@ -17,8 +22,8 @@ export const router = createBrowserRouter([
       { index: true, element: <DashboardPage /> },
       { path: 'projects', element: <ProjectsPage /> },
       { path: 'templates', element: <TemplatesPage /> },
-      { path: 'editor', element: <EditorPage /> },
-      { path: 'editor/:projectId', element: <EditorPage /> },
+      { path: 'editor', lazy: loadEditor },
+      { path: 'editor/:projectId', lazy: loadEditor },
       { path: 'themes', element: <ThemesPage /> },
       { path: 'design-system', element: <DesignSystemPage /> },
       { path: 'settings', element: <SettingsPage /> },
